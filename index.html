@@ -749,6 +749,123 @@ paint()})();
 .dout{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .dout .pv{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
 </style>
+<section id="portfolio">
+<h2>💼 Portfolios</h2>
+<p class="sub">Keep your responsibilities and records in one place. Pick a portfolio, then add entries with notes and files (PDF, photos, Word, Excel).</p>
+<div class="pmTabs" id="pfTabs"></div>
+<div class="pmRow"><button id="pfNew" type="button">＋ New portfolio</button><button id="pfRen" class="ghost" type="button">✏️ Rename</button><button id="pfDel" class="ghost" type="button">🗑️ Delete portfolio</button></div>
+<h3 id="pfName" class="pmH"></h3>
+<div class="pmForm">
+<input type="text" id="pfT" placeholder="Entry title, e.g. Batch 2023–2026 attendance report" aria-label="Entry title">
+<input type="text" id="pfP" placeholder="Year / period, e.g. 2023–2026" aria-label="Period">
+<textarea id="pfB" placeholder="Notes (optional)" aria-label="Notes"></textarea>
+<input type="file" id="pfF" multiple aria-label="Attach files">
+<div class="pmRow"><button id="pfAdd" type="button">Add entry 💼</button></div>
+<div class="pmNote" id="pfMsg" role="status"></div>
+</div>
+<div class="pmGrid" id="pfList"></div>
+</section>
+
+<section id="mindmap">
+<h2>🧠 Mind maps</h2>
+<p class="sub">Yes, you can make mind maps here. Type the topic and the branches yourself, or let Claude make the branches for you. Then download the picture.</p>
+<div class="pmForm">
+<input type="text" id="mmT" placeholder="Central topic, e.g. Cost Concepts" aria-label="Central topic">
+<textarea id="mmO" placeholder="Branches, one per line. Start a line with two spaces to make it a sub-branch.&#10;Types of cost&#10;  Fixed cost&#10;  Variable cost&#10;Cost classification" aria-label="Branches"></textarea>
+<div class="pmRow"><button id="mmDraw" type="button">Draw mind map 🧠</button><button id="mmAi" type="button">✨ Make branches with Claude</button><button id="mmSave" type="button">💾 Save</button><button id="mmPng" type="button">⬇ Download image</button></div>
+<div class="pmNote" id="mmMsg" role="status"></div>
+</div>
+<div id="mmBox" class="mmBox"></div>
+<h3 class="pmH">Saved mind maps</h3>
+<div class="pmGrid" id="mmList"></div>
+</section>
+<style>
+#portfolio input[type=text],#portfolio textarea,#portfolio input[type=file],#mindmap input[type=text],#mindmap textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#portfolio textarea,#mindmap textarea{min-height:90px;resize:vertical}
+.pmForm{display:grid;gap:10px;margin:12px 0 16px}
+.pmRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.pmTabs{display:flex;gap:6px;flex-wrap:wrap}
+.pmTabs button{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none!important;border-radius:999px!important;padding:6px 12px!important;font-size:.85rem}
+.pmTabs button.on{background:linear-gradient(135deg,#3b3f8f,#e0227f)!important;color:#fff!important}
+.pmH{margin:14px 0 4px;color:var(--ink);font-size:1.2rem}
+.pmNote,.pmEmpty{color:var(--muted);font-size:.9rem}
+.pmGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.pmCard{background:var(--surface);border:1px solid var(--line);border-left:5px solid #c2478a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pmCard h4{margin:0;color:var(--ink);font-size:1.02rem}.pmCard p{margin:0;color:var(--ink);white-space:pre-wrap;line-height:1.45}
+.pmMeta{font-size:.78rem;color:var(--muted)}
+.pmFile{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--ink)}
+.pmCard button.ghost,.pmFile button{background:var(--soft)!important;color:var(--ink)!important;box-shadow:none!important;padding:3px 8px!important;font-size:.8rem;border:1px solid var(--line)}
+.mmBox{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:70vh}
+.mmBox svg{display:block}
+</style>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function dl(blob,name){if(window.gaSave){window.gaSave(name,blob).catch(function(){});return}var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
+function db(){return new Promise(function(res,rej){var r;try{r=indexedDB.open("gg-space",1)}catch(e){rej(e);return}r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains("pdf"))r.result.createObjectStore("pdf")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction("pdf",mode),q=fn(t.objectStore("pdf"));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
+
+/* portfolios */
+var P=ld("gg-portfolios",null);
+if(!P){P={cur:"",f:["Class In-charge","Course In-charge","Aavin","Internship","Batch In-charge Responsibilities 2023–2026","Teaching Methodology Reports"].map(function(n){return{id:uid(),n:n}}),i:[]};P.cur=P.f[0].id;sv("gg-portfolios",P)}
+function psave(){sv("gg-portfolios",P)}
+function pm(t){$("pfMsg").textContent=t}
+function folder(){return P.f.filter(function(x){return x.id===P.cur})[0]}
+function drawP(){
+var T=$("pfTabs");T.textContent="";
+P.f.forEach(function(f){var b=E("button",f.id===P.cur?"on":"",f.n);b.type="button";b.onclick=function(){P.cur=f.id;psave();drawP()};T.appendChild(b)});
+var f=folder();$("pfName").textContent=f?"💼 "+f.n:"";
+var L=$("pfList");L.textContent="";
+var R=P.i.filter(function(x){return x.f===P.cur}).sort(function(a,b){return b.at-a.at});
+if(!R.length){L.appendChild(E("div","pmEmpty","No entries yet in this portfolio."));return}
+R.forEach(function(it){var c=E("article","pmCard");c.appendChild(E("h4",null,it.t));if(it.p)c.appendChild(E("div","pmMeta","🗓️ "+it.p));if(it.b)c.appendChild(E("p",null,it.b));
+it.files.forEach(function(fl){var r=E("div","pmFile");r.appendChild(E("span",null,"📎 "+fl.n));
+var o=E("button",null,"Open");o.type="button";o.onclick=function(){idb("readonly",function(s){return s.get(fl.id)}).then(function(b){if(!b){pm("This file is not on this device. Add it again.");return}var u=URL.createObjectURL(b);if(/pdf|image/.test(b.type))window.open(u,"_blank");else{var a=document.createElement("a");a.href=u;a.download=fl.n;document.body.appendChild(a);a.click();a.remove()}setTimeout(function(){URL.revokeObjectURL(u)},60000)}).catch(function(){pm("Could not open the file.")})};r.appendChild(o);c.appendChild(r)});
+var d=E("button","ghost","🗑️ Delete");d.type="button";d.onclick=function(){if(!confirm("Delete this entry?"))return;P.i=P.i.filter(function(x){return x.id!==it.id});psave();it.files.forEach(function(fl){idb("readwrite",function(s){return s.delete(fl.id)}).catch(function(){})});drawP()};c.appendChild(d);L.appendChild(c)})}
+$("pfNew").onclick=function(){var n=prompt("Name of the new portfolio");if(!n||!n.trim())return;var f={id:uid(),n:n.trim()};P.f.push(f);P.cur=f.id;psave();drawP()};
+$("pfRen").onclick=function(){var f=folder();if(!f)return;var n=prompt("New name",f.n);if(!n||!n.trim())return;f.n=n.trim();psave();drawP()};
+$("pfDel").onclick=function(){var f=folder();if(!f||!confirm("Delete the portfolio “"+f.n+"” and all its entries?"))return;P.i.filter(function(x){return x.f===f.id}).forEach(function(it){it.files.forEach(function(fl){idb("readwrite",function(s){return s.delete(fl.id)}).catch(function(){})})});P.i=P.i.filter(function(x){return x.f!==f.id});P.f=P.f.filter(function(x){return x.id!==f.id});P.cur=P.f.length?P.f[0].id:"";psave();drawP()};
+$("pfAdd").onclick=function(){var f=folder();if(!f){pm("Create a portfolio first.");return}var t=$("pfT").value.trim(),fs=[].slice.call($("pfF").files);if(!t&&!fs.length){pm("Add a title or choose a file.");return}
+for(var k=0;k<fs.length;k++)if(fs[k].size>25*1024*1024){pm(fs[k].name+" is bigger than 25 MB.");return}
+var it={id:uid(),f:f.id,t:t||(fs[0]?fs[0].name:"Entry"),p:$("pfP").value.trim(),b:$("pfB").value.trim(),at:Date.now(),files:[]};
+Promise.all(fs.map(function(x){var id="pf-"+uid();return idb("readwrite",function(s){return s.put(x,id)}).then(function(){it.files.push({id:id,n:x.name,s:x.size})})})).then(function(){P.i.push(it);psave();$("pfT").value="";$("pfP").value="";$("pfB").value="";$("pfF").value="";pm("Added ✅");drawP()}).catch(function(){pm("This browser could not save the files. Open the page in Chrome or Safari.")})};
+drawP();
+
+/* mind maps */
+var M=ld("gg-mindmaps",[]),COL=["#e0227f","#3b3f8f","#2f7d5b","#e8a317","#7c4dff","#e4572e","#0a8ea0"];
+function mm(t){$("mmMsg").textContent=t}
+function parse(t,o){var root={t:t,c:[],d:0},st=[root];o.split(/\r?\n/).forEach(function(l){if(!l.trim())return;var m=l.match(/^[\t ]*/)[0],d=1+Math.floor(m.replace(/\t/g,"  ").length/2),x=l.trim().replace(/^[-*•]\s*/,"");if(!x)return;while(st.length>d)st.pop();if(st.length<d)d=st.length;var n={t:x,c:[],d:d};st[st.length-1].c.push(n);st.length=d;st.push(n)});return root}
+function wrap(s){var w=s.split(/\s+/),L=[],c="";w.forEach(function(x){if((c+" "+x).trim().length>24&&c){L.push(c);c=x}else c=(c+" "+x).trim()});if(c)L.push(c);return L}
+function X(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function svg(root){
+var cw=[];
+(function m(n){n.L=wrap(n.t);n.w=Math.max.apply(null,n.L.map(function(l){return l.length}))*8.4+28;n.h=n.L.length*17+16;cw[n.d]=Math.max(cw[n.d]||0,n.w);n.c.forEach(m)})(root);
+var xs=[20];for(var i=1;i<cw.length;i++)xs[i]=xs[i-1]+cw[i-1]+70;
+var y=20;
+(function pl(n){if(!n.c.length){n.y=y+n.h/2;y+=n.h+12}else{n.c.forEach(pl);n.y=(n.c[0].y+n.c[n.c.length-1].y)/2}})(root);
+var W=xs[xs.length-1]+cw[cw.length-1]+20,H=Math.max(y+8,80),s="",nd="";
+(function dr(n,col){n.x=xs[n.d];n.c.forEach(function(k,i){var kc=n.d===0?COL[i%COL.length]:col;var x1=n.x+n.w,y1=n.y,x2=xs[k.d],y2=k.y,mx=(x1+x2)/2;s+='<path d="M'+x1+' '+y1+'C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+kc+'" stroke-width="'+(n.d===0?3:2)+'"/>';dr(k,kc)});
+var fill=n.d===0?"#3b3f8f":(n.d===1?col:"#ffffff"),tc=n.d<2?"#ffffff":"#1f2a44",st=n.d<2?"none":col;
+nd+='<rect x="'+n.x+'" y="'+(n.y-n.h/2)+'" width="'+n.w+'" height="'+n.h+'" rx="'+(n.d===0?18:10)+'" fill="'+fill+'" stroke="'+st+'" stroke-width="2"/>';
+n.L.forEach(function(l,i){nd+='<text x="'+(n.x+n.w/2)+'" y="'+(n.y-n.h/2+8+(i+1)*17-4)+'" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="'+(n.d<2?700:500)+'" fill="'+tc+'">'+X(l)+'</text>'})})(root,"#3b3f8f");
+return{w:W,h:H,s:'<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="100%" height="100%" fill="#ffffff"/>'+s+nd+'</svg>'}}
+var last=null;
+function draw(){var t=$("mmT").value.trim();if(!t){mm("Type the central topic first.");$("mmT").focus();return}last=svg(parse(t,$("mmO").value));$("mmBox").innerHTML=last.s;mm("")}
+$("mmDraw").onclick=draw;
+$("mmAi").onclick=function(){var t=$("mmT").value.trim();if(!t){mm("Type the central topic first.");return}if(!window.gaText){mm("Claude is not ready. Reload the page.");return}var b=this;b.disabled=true;mm("Claude is making the branches…");
+window.gaText("Make a mind map outline for the topic: "+t+"\nReturn only the outline, one item per line, no numbering and no extra words. Sub-branches start with two spaces. Use 5 to 7 main branches, each with 2 to 4 short sub-branches. Keep every item under 6 words.").then(function(x){x=String(x||"").replace(/```\w*/g,"").replace(/\s+$/,"");if(!x.trim())throw new Error("Claude did not return branches. Try again.");$("mmO").value=x;draw()}).catch(function(e){mm((e&&e.message)||"Something went wrong.")}).then(function(){b.disabled=false})};
+$("mmPng").onclick=function(){if(!last){draw();if(!last)return}var im=new Image(),u=URL.createObjectURL(new Blob([last.s],{type:"image/svg+xml"}));im.onload=function(){var c=document.createElement("canvas"),k=2;c.width=last.w*k;c.height=last.h*k;var g=c.getContext("2d");g.scale(k,k);g.drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(function(b){dl(b,($("mmT").value.trim().replace(/[^\w\- ]+/g,"")||"Mind map")+".png")},"image/png")};im.onerror=function(){mm("Could not make the image in this browser.")};im.src=u};
+function drawM(){var L=$("mmList");L.textContent="";if(!M.length){L.appendChild(E("div","pmEmpty","No saved mind maps yet."));return}
+M.slice().sort(function(a,b){return b.id-a.id}).forEach(function(m){var c=E("article","pmCard");c.appendChild(E("h4",null,"🧠 "+m.t));var o=E("button","ghost","Open");o.type="button";o.onclick=function(){$("mmT").value=m.t;$("mmO").value=m.o;draw();$("mindmap").scrollIntoView({behavior:"smooth"})};var d=E("button","ghost","🗑️ Delete");d.type="button";d.onclick=function(){if(confirm("Delete this mind map?")){M=M.filter(function(x){return x.id!==m.id});sv("gg-mindmaps",M);drawM()}};var r=E("div","pmRow");r.appendChild(o);r.appendChild(d);c.appendChild(r);L.appendChild(c)})}
+$("mmSave").onclick=function(){var t=$("mmT").value.trim();if(!t){mm("Type the central topic first.");return}var e=M.filter(function(x){return x.t===t})[0];if(e)e.o=$("mmO").value;else M.push({id:Date.now(),t:t,o:$("mmO").value});sv("gg-mindmaps",M);mm("Saved ✅");drawM()};
+drawM();
+})();
+</script>
+
 <section id="docs">
 <h2>📖 Lesson plan</h2>
 <p class="sub">Fill the details, Claude writes the full document section by section, and you download it as a Word file (.docx) to edit and print.</p>
@@ -2144,6 +2261,7 @@ cs.forEach(function(s){(G[s.g]||G[0])[1].push([s.id,s.e+" "+s.n])});
 G[0][1].push(["settings","⚙️ Settings"]);
 if(G[1])G[1][1].push(["qz","📋 Quiz & Google Form"],["qp","📚 BBA question papers"]);
 G.forEach(function(g,gi){g[1].forEach(function(it){DEF[it[0]]=it[1]});var o=cfg.order[gi];
+if(o&&gi===1&&o.indexOf("portfolio")<0){var ai=o.indexOf("academic");o.splice(ai<0?o.length:ai+1,0,"portfolio","mindmap")}
 if(o&&gi===0&&o.indexOf("spQuotes")<0){var hi=o.indexOf("habits");o.splice(hi<0?o.length:hi+1,0,"spQuotes","spVocab","spCirc","spDocs")}
 if(o)g[1].sort(function(a,b){var x=o.indexOf(a[0]),y=o.indexOf(b[0]);return(x<0?999:x)-(y<0?999:y)});
 g[1].forEach(function(it){if(it[0]!=="settings"&&cfg.hide.indexOf(it[0])>-1)it[2]=1;if(cfg.names[it[0]])it[1]=cfg.names[it[0]]})});
@@ -2152,7 +2270,7 @@ GR=G;cs.forEach(csv);rs();qz();qp();srch();inv();wsx();qpf();return G};
 </script>
 <script>
 (function(){
-var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["spQuotes","💬 Daily Quotes"],["spVocab","🔤 English Vocabulary"],["spCirc","📄 Circulars"],["spDocs","📃 My Docs"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
+var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["spQuotes","💬 Daily Quotes"],["spVocab","🔤 English Vocabulary"],["spCirc","📄 Circulars"],["spDocs","📃 My Docs"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["portfolio","💼 Portfolios"],["mindmap","🧠 Mind maps"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
 var d=document,b=d.body,ids=[],cur=null;
 function E(t,c,x,i){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(i)e.id=i;return e}
 var sb=E("aside",null,null,"sideNav");sb.setAttribute("aria-label","Menu");sb.appendChild(E("div","sbt","🌸 Growth Space"));
