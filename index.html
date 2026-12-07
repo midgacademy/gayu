@@ -237,7 +237,7 @@ section h2{background:linear-gradient(90deg,#3b3f8f,#c2478a);-webkit-background-
 <div class="clock" id="clock" aria-live="off"></div>
 <div class="quote" id="quote" aria-live="polite"></div>
 </header>
-<nav id="navBar" aria-label="Sections"><a class="ng" href="#personal">🌸 Personal</a><a href="#tools">✨ Toolkit</a><a href="#notes">📝 Notes</a><a href="#schedule">⏰ Schedule</a><a href="#habits">🔥 Habits</a><a href="#courses">🏅 Courses</a><a href="#goals">🎯 Goals</a><a href="#journal">📓 Reflection</a><a href="#diary">📔 Diary</a><a href="#report">📈 Report</a><span class="sep"></span><a class="ng col" href="#college">🎓 College</a><a href="#academic">🎓 Academic</a><a href="#docs">📖 Lesson &amp; Exam</a><a href="#studio">🎨 Canva &amp; Excel</a></nav>
+<nav id="navBar" aria-label="Sections"><a class="ng" href="#personal">🌸 Personal</a><a href="#tools">✨ Toolkit</a><a href="#notes">📝 Notes</a><a href="#schedule">⏰ Schedule</a><a href="#habits">🔥 Habits</a><a href="#spQuotes">💬 Quotes</a><a href="#spVocab">🔤 Vocabulary</a><a href="#spCirc">📄 Circulars</a><a href="#spDocs">📃 My Docs</a><a href="#courses">🏅 Courses</a><a href="#goals">🎯 Goals</a><a href="#journal">📓 Reflection</a><a href="#diary">📔 Diary</a><a href="#report">📈 Report</a><span class="sep"></span><a class="ng col" href="#college">🎓 College</a><a href="#academic">🎓 Academic</a><a href="#docs">📖 Lesson &amp; Exam</a><a href="#studio">🎨 Canva &amp; Excel</a></nav>
 
 
 <style>
@@ -502,6 +502,154 @@ draw()})();
 <div class="row"><input type="text" id="habitIn" placeholder="New habit, e.g. read 20 minutes" aria-label="New habit"><select id="hA" aria-label="Life area"></select><button id="habitAdd">Add habit</button></div>
 <div id="habitList" style="margin-top:12px"></div>
 </section>
+<div id="space">
+
+<section id="spQuotes" class="spPane"><h2>💬 Daily Quotes</h2>
+<p class="sub">Add a motivational quote every day. The newest one shows as the quote of the day.</p>
+<div class="spHero" id="qHero"></div>
+<div class="nform">
+<textarea id="qT" placeholder="Today's motivational quote…" aria-label="Quote"></textarea>
+<input type="text" id="qA" placeholder="Said by (optional)" aria-label="Author">
+<div class="nrow"><button id="qAdd" type="button">Add quote ✨</button></div>
+</div>
+<div class="spList" id="qList"></div>
+</section>
+<section id="spVocab" class="spPane"><h2>🔤 English Vocabulary</h2>
+<p class="sub">Build your advanced English word list and test yourself.</p>
+<div class="nform">
+<input type="text" id="vW" placeholder="Word, e.g. Ephemeral" aria-label="Word">
+<input type="text" id="vM" placeholder="Meaning (English / Tamil)" aria-label="Meaning">
+<textarea id="vE" placeholder="Example sentence (optional)" aria-label="Example"></textarea>
+<div class="nrow"><button id="vAdd" type="button">Add word 📖</button></div>
+</div>
+<div class="ntools"><input type="text" id="vQ" placeholder="🔍 Search words" aria-label="Search words"><button class="nchip" id="vTest" type="button" aria-pressed="false">🧠 Test me</button><strong id="vCount"></strong></div>
+<div class="spList" id="vList"></div>
+</section>
+<section id="spCirc" class="spPane"><h2>📄 Important Circulars</h2>
+<p class="sub">Keep the circulars that are sent to you as PDF in one place.</p>
+<div class="nform">
+<input type="text" id="cT" placeholder="Circular title, e.g. Exam timetable notice" aria-label="Circular title">
+<div class="nrow"><label class="nrow" style="gap:6px">Date <input type="date" id="cD" aria-label="Circular date"></label></div>
+<input type="file" id="cF" accept="application/pdf,.pdf" aria-label="Choose PDF">
+<div class="nrow"><button id="cAdd" type="button">Add circular 📄</button></div>
+<div class="spNote" id="cMsg" role="status"></div>
+</div>
+<div class="ntools"><input type="text" id="cQ" placeholder="🔍 Search circulars" aria-label="Search circulars"></div>
+<div class="spList" id="cList"></div>
+<p class="spNote">Tip: in WhatsApp, open the PDF, tap Share → Save to Files / Downloads, then choose it here. PDFs are saved on this device only.</p>
+</section>
+<section id="spDocs" class="spPane"><h2>📃 My Docs</h2>
+<p class="sub">Write and keep your own docs, like Google Docs.</p>
+<div class="spDocWrap">
+<div class="spDocSide"><button id="dNew" type="button">＋ New doc</button><div id="dList"></div></div>
+<div class="spDocMain">
+<input type="text" id="dT" placeholder="Doc title" aria-label="Doc title">
+<div class="spBar" id="dBar"></div>
+<div id="dBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Doc text"></div>
+<div class="nrow" style="margin-top:8px"><button id="dDl" type="button">⬇ Download Word</button><button id="dDel" class="ghost" type="button">🗑️ Delete</button><span class="spNote" id="dSt"></span></div>
+</div>
+</div>
+</section>
+</div>
+<style>
+#space .spPane[hidden]{display:none}
+#space .nform input[type=text],#space .nform textarea,#space .nform input[type=date],#space .nform input[type=file],#space #dT,#space .ntools input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#space .nform textarea{min-height:80px;resize:vertical}
+#space .nform input[type=date]{width:auto}
+#space .nform{display:grid;gap:10px;margin-bottom:14px}
+#space .spHero{padding:18px 20px;border-radius:16px;margin-bottom:14px;background:linear-gradient(135deg,#3b3f8f,#c2478a);color:#fff;font-family:"Young Serif",serif;font-size:1.15rem;line-height:1.5}
+#space .spHero small{display:block;margin-top:8px;font:500 .8rem "DM Sans",sans-serif;opacity:.85}
+#space .spList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+#space .spCard{background:var(--surface);border:1px solid var(--line);border-left:5px solid #c2478a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+#space .spCard h3{margin:0;font-size:1.05rem;color:var(--ink)}
+#space .spCard p{margin:0;color:var(--ink);line-height:1.45}
+#space .spMeta{font-size:.78rem;color:var(--muted)}
+#space .spAct{display:flex;gap:4px;margin-top:auto}
+#space .spAct button{background:transparent!important;box-shadow:none!important;color:var(--ink)!important;padding:4px 8px!important;font-size:.9rem}
+#space .spHide{filter:blur(6px);cursor:pointer;user-select:none}
+#space .spEmpty,#space .spNote{color:var(--muted);font-size:.9rem}
+#space .spDocWrap{display:grid;gap:14px;grid-template-columns:200px 1fr}
+@media(max-width:640px){#space .spDocWrap{grid-template-columns:1fr}}
+#space .spDocSide{display:grid;gap:8px;align-content:start}
+#space #dList{display:grid;gap:6px}
+#space #dList button{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none!important;text-align:left;font-size:.88rem;padding:8px 10px}
+#space #dList button.on{border-color:#c2478a;font-weight:700}
+#space .spBar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+#space .spBar button{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none!important;padding:5px 10px!important;font-size:.85rem}
+#space #dBody{min-height:260px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);line-height:1.6;outline:none}
+#space #dBody:focus{border-color:#c2478a}
+#space #dBody h2{font-size:1.3rem;background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);animation:none}
+#space #dBody h2::after{display:none}
+</style>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(d){try{return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}}
+function act(box,items){var a=E("div","spAct");items.forEach(function(i){var b=E("button",null,i[0]);b.type="button";b.setAttribute("aria-label",i[1]);b.onclick=i[2];a.appendChild(b)});box.appendChild(a)}
+
+/* quotes */
+var Q=ld("gg-quotes",[]);
+function drawQ(){
+var h=$("qHero");h.textContent="";
+if(Q.length){var tq=Q.filter(function(q){return q.d===today()})[0]||Q[(new Date().getDate())%Q.length];h.appendChild(document.createTextNode("“"+tq.t+"”"));h.appendChild(E("small",null,(tq.a?"— "+tq.a+" · ":"")+"Quote of the day"))}else h.appendChild(document.createTextNode("Add your first motivational quote below. It will show here every day. 🌸"));
+var L=$("qList");L.textContent="";
+Q.slice().sort(function(a,b){return b.id-a.id}).forEach(function(q){var c=E("article","spCard");c.appendChild(E("p",null,"“"+q.t+"”"));c.appendChild(E("div","spMeta",(q.a?"— "+q.a+" · ":"")+fmt(q.d)));act(c,[["🗑️","Delete",function(){if(confirm("Delete this quote?")){Q=Q.filter(function(x){return x.id!==q.id});sv("gg-quotes",Q);drawQ()}}]]);L.appendChild(c)})}
+$("qAdd").onclick=function(){var t=$("qT").value.trim();if(!t){$("qT").focus();return}Q.push({id:Date.now(),t:t,a:$("qA").value.trim(),d:today()});sv("gg-quotes",Q);$("qT").value="";$("qA").value="";if(window.ggBurst)ggBurst(["💬","✨","💛"]);drawQ()};
+
+/* vocabulary */
+var V=ld("gg-vocab",[]),test=false;
+function drawV(){
+var q=$("vQ").value.trim().toLowerCase(),L=$("vList");L.textContent="";$("vCount").textContent=V.length+" word"+(V.length===1?"":"s");
+var R=V.filter(function(v){return !q||(v.w+" "+v.m).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return b.id-a.id});
+if(!R.length){L.appendChild(E("div","spEmpty",V.length?"No words match.":"No words yet. Add your first advanced word! 📖"));return}
+R.forEach(function(v){var c=E("article","spCard");c.appendChild(E("h3",null,v.w));var m=E("p",test?"spHide":null,v.m);if(test)m.onclick=function(){m.classList.toggle("spHide")};c.appendChild(m);if(v.e){var e=E("p",test?"spHide":"spMeta","e.g. "+v.e);if(test)e.onclick=function(){e.classList.toggle("spHide")};c.appendChild(e)}c.appendChild(E("div","spMeta",fmt(v.d)));act(c,[["🗑️","Delete",function(){if(confirm("Delete this word?")){V=V.filter(function(x){return x.id!==v.id});sv("gg-vocab",V);drawV()}}]]);L.appendChild(c)})}
+$("vAdd").onclick=function(){var w=$("vW").value.trim(),m=$("vM").value.trim();if(!w||!m){(w?$("vM"):$("vW")).focus();return}V.push({id:Date.now(),w:w,m:m,e:$("vE").value.trim(),d:today()});sv("gg-vocab",V);$("vW").value="";$("vM").value="";$("vE").value="";if(window.ggBurst)ggBurst(["📖","✨","💛"]);drawV()};
+$("vQ").oninput=drawV;
+$("vTest").onclick=function(){test=!test;this.classList.toggle("on",test);this.setAttribute("aria-pressed",test);drawV()};
+
+/* circulars: details in localStorage (syncs), PDF file in IndexedDB (this device) */
+var C=ld("gg-circulars",[]);
+function db(){return new Promise(function(res,rej){var r;try{r=indexedDB.open("gg-space",1)}catch(e){rej(e);return}r.onupgradeneeded=function(){r.result.createObjectStore("pdf")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idb(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction("pdf",mode),s=t.objectStore("pdf"),q=fn(s);t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})})}
+function cm(t){$("cMsg").textContent=t}
+function drawC(){
+var q=$("cQ").value.trim().toLowerCase(),L=$("cList");L.textContent="";
+var R=C.filter(function(c){return !q||c.t.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return (b.d||"").localeCompare(a.d||"")||b.id-a.id});
+if(!R.length){L.appendChild(E("div","spEmpty",C.length?"No circulars match.":"No circulars yet. Add your first PDF above. 📄"));return}
+R.forEach(function(c){var k=E("article","spCard");k.appendChild(E("h3",null,"📄 "+c.t));k.appendChild(E("div","spMeta",fmt(c.d)+" · "+c.n+" · "+Math.max(1,Math.round(c.s/1024))+" KB"));
+function get(fn){idb("readonly",function(s){return s.get(c.id)}).then(function(b){if(!b){cm("This PDF is not on this device. Add it again here.");return}fn(b)}).catch(function(){cm("Could not open the PDF in this browser.")})}
+act(k,[["👁️ Open","Open",function(){get(function(b){var u=URL.createObjectURL(b);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u)},60000)})}],["⬇","Download",function(){get(function(b){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=c.n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)})}],["🗑️","Delete",function(){if(confirm("Delete this circular?")){C=C.filter(function(x){return x.id!==c.id});sv("gg-circulars",C);idb("readwrite",function(s){return s.delete(c.id)}).catch(function(){});drawC()}}]]);L.appendChild(k)})}
+$("cD").value=today();
+$("cAdd").onclick=function(){var f=$("cF").files[0],t=$("cT").value.trim();
+if(!f){cm("Please choose a PDF file first.");return}
+if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){cm("Only PDF files can be added.");return}
+if(f.size>25*1024*1024){cm("This PDF is bigger than 25 MB.");return}
+var o={id:Date.now(),t:t||f.name.replace(/\.pdf$/i,""),d:$("cD").value||today(),n:f.name,s:f.size};
+idb("readwrite",function(s){return s.put(f,o.id)}).then(function(){C.push(o);sv("gg-circulars",C);$("cT").value="";$("cF").value="";cm("Added ✅");drawC()}).catch(function(){cm("This browser could not save the PDF. Open the page in Chrome or Safari.")})};
+$("cQ").oninput=drawC;
+
+/* docs */
+var D=ld("gg-docs",[]),cur=null,tm=null;
+function clean(h){var d=new DOMParser().parseFromString("<div>"+h+"</div>","text/html");[].forEach.call(d.querySelectorAll("script,style,iframe,object,embed,link,meta"),function(n){n.remove()});[].forEach.call(d.querySelectorAll("*"),function(n){[].slice.call(n.attributes).forEach(function(a){if(/^on/i.test(a.name)||/^javascript:/i.test(a.value))n.removeAttribute(a.name)})});return d.body.firstChild.innerHTML}
+var bar=[["B","bold","Bold"],["I","italic","Italic"],["U","underline","Underline"],["H","H","Heading"],["• List","insertUnorderedList","Bullets"],["1. List","insertOrderedList","Numbers"],["Clear","removeFormat","Clear formatting"]];
+bar.forEach(function(b){var x=E("button",null,b[0]);x.type="button";x.setAttribute("aria-label",b[2]);x.onmousedown=function(e){e.preventDefault()};x.onclick=function(){$("dBody").focus();if(b[1]==="H")document.execCommand("formatBlock",false,"h2");else document.execCommand(b[1]);store()};$("dBar").appendChild(x)});
+function drawD(){var L=$("dList");L.textContent="";D.slice().sort(function(a,b){return b.u-a.u}).forEach(function(d){var b=E("button",d.id===cur?"on":"",d.t||"Untitled");b.type="button";b.onclick=function(){open(d.id)};L.appendChild(b)});if(!D.length)L.appendChild(E("div","spEmpty","No docs yet."))}
+function open(id){cur=id;var d=D.filter(function(x){return x.id===id})[0];$("dT").value=d?d.t:"";$("dBody").innerHTML=d?clean(d.h):"";$("dSt").textContent="";drawD()}
+function store(){if(cur==null){if(!$("dT").value.trim()&&!$("dBody").textContent.trim())return;cur=Date.now();D.push({id:cur,t:"",h:"",u:cur})}var d=D.filter(function(x){return x.id===cur})[0];if(!d)return;d.t=$("dT").value.trim();d.h=$("dBody").innerHTML;d.u=Date.now();sv("gg-docs",D);$("dSt").textContent="Saved ✓";drawD()}
+function later(){$("dSt").textContent="Saving…";clearTimeout(tm);tm=setTimeout(store,500)}
+$("dT").oninput=later;$("dBody").oninput=later;
+$("dNew").onclick=function(){cur=null;$("dT").value="";$("dBody").innerHTML="";$("dSt").textContent="";drawD();$("dT").focus()};
+$("dDel").onclick=function(){if(cur==null||!confirm("Delete this doc?"))return;D=D.filter(function(x){return x.id!==cur});sv("gg-docs",D);cur=null;$("dT").value="";$("dBody").innerHTML="";drawD()};
+$("dDl").onclick=function(){var t=$("dT").value.trim()||"My doc";var h="<html><head><meta charset='utf-8'><title>"+t.replace(/</g,"&lt;")+"</title></head><body><h1>"+t.replace(/</g,"&lt;")+"</h1>"+clean($("dBody").innerHTML)+"</body></html>";var u=URL.createObjectURL(new Blob(["\ufeff",h],{type:"application/msword"})),a=document.createElement("a");a.href=u;a.download=t.replace(/[^\w\- ]+/g,"").trim()+".doc";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)};
+if(D.length)open(D.slice().sort(function(a,b){return b.u-a.u})[0].id);else drawD();
+drawQ();drawV();drawC();
+})();
+</script>
+
 
 <section id="courses">
 <h2>🏅 Free certificate courses</h2>
@@ -1996,6 +2144,7 @@ cs.forEach(function(s){(G[s.g]||G[0])[1].push([s.id,s.e+" "+s.n])});
 G[0][1].push(["settings","⚙️ Settings"]);
 if(G[1])G[1][1].push(["qz","📋 Quiz & Google Form"],["qp","📚 BBA question papers"]);
 G.forEach(function(g,gi){g[1].forEach(function(it){DEF[it[0]]=it[1]});var o=cfg.order[gi];
+if(o&&gi===0&&o.indexOf("spQuotes")<0){var hi=o.indexOf("habits");o.splice(hi<0?o.length:hi+1,0,"spQuotes","spVocab","spCirc","spDocs")}
 if(o)g[1].sort(function(a,b){var x=o.indexOf(a[0]),y=o.indexOf(b[0]);return(x<0?999:x)-(y<0?999:y)});
 g[1].forEach(function(it){if(it[0]!=="settings"&&cfg.hide.indexOf(it[0])>-1)it[2]=1;if(cfg.names[it[0]])it[1]=cfg.names[it[0]]})});
 GR=G;cs.forEach(csv);rs();qz();qp();srch();inv();wsx();qpf();return G};
@@ -2003,7 +2152,7 @@ GR=G;cs.forEach(csv);rs();qz();qp();srch();inv();wsx();qpf();return G};
 </script>
 <script>
 (function(){
-var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
+var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["spQuotes","💬 Daily Quotes"],["spVocab","🔤 English Vocabulary"],["spCirc","📄 Circulars"],["spDocs","📃 My Docs"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
 var d=document,b=d.body,ids=[],cur=null;
 function E(t,c,x,i){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(i)e.id=i;return e}
 var sb=E("aside",null,null,"sideNav");sb.setAttribute("aria-label","Menu");sb.appendChild(E("div","sbt","🌸 Growth Space"));
