@@ -766,6 +766,166 @@ paint()})();
 <div class="pmGrid" id="pfList"></div>
 </section>
 
+<style>
+.nx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.nx-row input[type=text],.nx-row input[type=url],.nx-row input[type=date],.nx-row input[type=number],.nx-row select{flex:1;min-width:120px}
+.nx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.nx-chips button{background:var(--soft)!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid var(--line)}
+.nx-chips button.on{background:var(--grad)!important;color:#fff!important;border-color:transparent}
+.td-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface)}
+.td-item .tx{flex:1;overflow-wrap:anywhere}.td-item.done .tx{text-decoration:line-through;color:var(--muted)}
+.td-item .meta{font-size:.78rem;color:var(--muted)}
+.td-chk{width:28px;height:28px;min-width:28px;border-radius:8px;border:2px solid var(--line)!important;background:transparent!important;color:#fff!important;padding:0!important;box-shadow:none!important}
+.td-item.done .td-chk{background:var(--leaf)!important;border-color:var(--leaf)!important}
+.td-x{background:transparent!important;color:var(--muted)!important;box-shadow:none!important;padding:4px 8px!important}
+.td-hi{border-left:5px solid #e0227f}.td-md{border-left:5px solid #f0b429}.td-lo{border-left:5px solid #2f7d5b}
+.pom-clock{font-family:"Young Serif",serif;font-size:clamp(3.4rem,16vw,6rem);text-align:center;margin:10px 0;letter-spacing:2px;background:linear-gradient(90deg,var(--ind),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pom-bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.pom-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b3f8f,#e0227f,#f0b429);transition:width .5s linear}
+.pom-lbl{text-align:center;color:var(--muted);margin:4px 0 10px}
+.pom-ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sy-link{display:inline-block;padding:12px 18px;border-radius:12px;background:var(--grad);color:#fff!important;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(59,63,143,.25)}
+.sy-item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px}
+.sy-item a{flex:1;overflow-wrap:anywhere;color:var(--ind);font-weight:600}
+</style>
+
+<section id="todo">
+<h2>✅ To-Do List</h2>
+<p class="sub">Write your tasks, tick them off when done. Saved on this device.</p>
+<div class="nx-row"><input type="text" id="tdIn" placeholder="New task, e.g. Prepare internal exam paper" aria-label="New task"></div>
+<div class="nx-row"><input type="date" id="tdDue" aria-label="Due date"><select id="tdPri" aria-label="Priority"><option value="hi">🔴 High</option><option value="md" selected>🟡 Medium</option><option value="lo">🟢 Low</option></select><button id="tdAdd" type="button">Add task</button></div>
+<div class="nx-chips" id="tdTabs"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="open">Pending</button><button type="button" data-f="done">Done</button></div>
+<div id="tdList"></div>
+<div class="nx-row"><button id="tdClr" class="ghost" type="button">Clear completed</button><span class="sub" id="tdCnt" role="status"></span></div>
+</section>
+
+<section id="pomodoro">
+<h2>🍅 Pomodoro</h2>
+<p class="sub">Focus in short rounds, then take a break.</p>
+<div class="nx-chips" id="pmModes"><button type="button" data-m="focus" class="on">Focus</button><button type="button" data-m="short">Short break</button><button type="button" data-m="long">Long break</button></div>
+<div class="pom-clock" id="pmClock" role="timer" aria-live="off">25:00</div>
+<div class="pom-bar"><i id="pmBar"></i></div>
+<div class="pom-lbl" id="pmLbl">Ready to focus</div>
+<div class="pom-ctl"><button id="pmGo" type="button">▶ Start</button><button id="pmRst" class="ghost" type="button">↺ Reset</button></div>
+<div class="nx-row"><label>Focus <input type="number" id="pmF" min="1" max="120" value="25" aria-label="Focus minutes" style="width:70px"></label><label>Short <input type="number" id="pmS" min="1" max="60" value="5" aria-label="Short break minutes" style="width:70px"></label><label>Long <input type="number" id="pmL" min="1" max="60" value="15" aria-label="Long break minutes" style="width:70px"></label></div>
+<p class="sub" id="pmCnt"></p>
+</section>
+
+<section id="bbasyl">
+<h2>📚 BBA Syllabus – University of Madras</h2>
+<p class="sub">UG – Non Autonomous Colleges Syllabus, with effect from 2023–2024.</p>
+<p><a class="sy-link" href="https://egovernance.unom.ac.in/ugsyllabus2324/" target="_blank" rel="noopener noreferrer">Open official UG syllabus page ↗</a></p>
+<p class="sub">On that page, find <b>B.B.A.</b> in the list and open it. Then save the BBA semester links below so you can open them from here anytime.</p>
+<div class="nx-row"><input type="text" id="syT" placeholder="Title, e.g. BBA Semester 1" aria-label="Link title"><input type="url" id="syU" placeholder="Paste link (https://…)" aria-label="Link"><button id="syAdd" type="button">Save link</button></div>
+<div id="syList"></div>
+<div id="bbaFull"><h3 class="bh">Course structure and units</h3><p class="sub">Tap a semester, then a subject. Unit titles are shortened. Copied from college-hosted copies of the 2023–24 syllabus; check the official PDF before setting papers.</p>
+<details class="card"><summary><b>Semester 1</b></summary>
+<p style="margin:8px 0">Tamil / other language <small>(credits: 3)</small></p>
+<p style="margin:8px 0">100L1Z English <small>(credits: 3)</small></p>
+<details style="margin:8px 0"><summary>150C1A Principles of Management <small>(credits: 5)</small></summary><ol type="I"><li>Management basics and schools of thought</li><li>Planning and decision making</li><li>Organising, delegation, decentralisation</li><li>Direction, co-ordination, control</li><li>Business ethics</li></ol></details>
+<details style="margin:8px 0"><summary>150C1B Accounting for Managers I <small>(credits: 5)</small></summary><ol type="I"><li>Concepts, journal, ledger, trial balance</li><li>Subsidiary books, BRS, rectification of errors</li><li>Final accounts with adjustments</li><li>Hire purchase and instalment system</li><li>Single entry system</li></ol></details>
+<details style="margin:8px 0"><summary>150E1A Managerial Economics <small>(credits: 3)</small></summary><ol type="I"><li>Nature and scope</li><li>Demand analysis and forecasting</li><li>Production, cost and supply</li><li>Pricing methods and strategies</li><li>Market structures</li></ol></details>
+<details style="margin:8px 0"><summary>150S1A Basics of Event Management (or Basic / Advanced Tamil) <small>(credits: 2)</small></summary><ol type="I"><li>Introduction</li><li>Event concept and design</li><li>Feasibility and SWOT</li><li>Planning and promotion, 5 Ps</li><li>Budget and sponsorship</li></ol></details>
+<details style="margin:8px 0"><summary>150B1A Managerial Communication <small>(credits: 2)</small></summary><ol type="I"><li>Communication principles and barriers</li><li>Business letters</li><li>Interviews, group discussion, presentation</li><li>Reports, agenda, minutes, resume</li><li>Modern communication forms</li></ol></details>
+</details>
+<details class="card"><summary><b>Semester 2</b></summary>
+<p style="margin:8px 0">Tamil / other language <small>(credits: 3)</small></p>
+<p style="margin:8px 0">100L2Z English <small>(credits: 3)</small></p>
+<details style="margin:8px 0"><summary>150C2A Marketing Management <small>(credits: 5)</small></summary><ol type="I"><li>Fundamentals and marketing mix</li><li>Segmentation, product, life cycle, branding</li><li>Pricing and distribution</li><li>Communication mix, sales promotion, CRM</li><li>Sales force and digital marketing</li></ol></details>
+<details style="margin:8px 0"><summary>150C2B Accounting for Managers II <small>(credits: 5)</small></summary><ol type="I"><li>Cost concepts and cost sheet</li><li>Management accounting, statement analysis</li><li>Ratio analysis, cash and funds flow (theory)</li><li>Budgets and budgetary control</li><li>Marginal costing, break-even</li></ol></details>
+<details style="margin:8px 0"><summary>150E2A International Business <small>(credits: 3)</small></summary><ol type="I"><li>Introduction, entry modes, MNCs</li><li>Trade theories</li><li>Foreign exchange and FDI</li><li>Globalisation and trade barriers</li><li>Regional groupings, IMF, World Bank, WTO</li></ol></details>
+<details style="margin:8px 0"><summary>150S2A Managerial Skill Development (or Basic / Advanced Tamil) <small>(credits: 2)</small></summary><ol type="I"><li>Self</li><li>Self-esteem</li><li>Emotional competence</li><li>Thinking skills and creativity</li><li>Presentation and communication</li></ol></details>
+<details style="margin:8px 0"><summary>150S2B Business Etiquette and Corporate Grooming <small>(credits: 2)</small></summary><ol type="I"><li>Business etiquette</li><li>Workplace courtesy and ethics</li><li>Telephone, email, disability etiquette</li><li>Diversity and culture</li><li>Business attire and grooming</li></ol></details>
+</details>
+<details class="card"><summary><b>Semester 3</b></summary>
+<p style="margin:8px 0">Tamil / other language <small>(credits: 3)</small></p>
+<p style="margin:8px 0">200L3Z English <small>(credits: 3)</small></p>
+<details style="margin:8px 0"><summary>250C3A Organisational Behaviour <small>(credits: 5)</small></summary><ol type="I"><li>Introduction to OB</li><li>Learning, motivation, personality, perception</li><li>Groups, teams, leadership</li><li>Culture and structure</li><li>Change, conflict, power</li></ol></details>
+<details style="margin:8px 0"><summary>250C3B Financial Management <small>(credits: 5)</small></summary><ol type="I"><li>Finance functions and sources</li><li>Capital structure and cost of capital</li><li>Capital budgeting</li><li>Dividend policy and models</li><li>Working capital</li></ol></details>
+<details style="margin:8px 0"><summary>250E3A Business Statistics <small>(credits: 3)</small></summary><ol type="I"><li>Data and central tendency</li><li>Variation, correlation, regression</li><li>Time series</li><li>Index numbers</li><li>Hypothesis testing, chi-square, t, F, ANOVA</li></ol></details>
+<p style="margin:8px 0">250S3A Computer Applications in Business <small>(credits: 2)</small></p>
+<details style="margin:8px 0"><summary>250S3B Entrepreneurial Skill: New Venture Management <small>(credits: 1)</small></summary><ol type="I"><li>Entrepreneurship and creativity</li><li>Business ideas</li><li>Feasibility analysis</li><li>Idea to new venture</li><li>Financing</li></ol></details>
+<p style="margin:8px 0">Environmental Studies (exam in Sem 4) <small>(credits: -)</small></p>
+</details>
+<details class="card"><summary><b>Semester 4</b></summary>
+<p style="margin:8px 0">Tamil / other language <small>(credits: 3)</small></p>
+<p style="margin:8px 0">200L4Z English <small>(credits: 3)</small></p>
+<details style="margin:8px 0"><summary>250C4A Business Environment <small>(credits: 5)</small></summary><ol type="I"><li>Concept and significance</li><li>Political environment</li><li>Economic environment</li><li>Social environment</li><li>Technology and Industry 4.0</li></ol></details>
+<details style="margin:8px 0"><summary>250C4B Business Regulatory Framework <small>(credits: 5)</small></summary><ol type="I"><li>Contract Act</li><li>Sale of Goods and agency</li><li>Companies Act 1956</li><li>Consumer Protection and RTI</li><li>Cyber laws, IT Act</li></ol></details>
+<details style="margin:8px 0"><summary>250E4A Operations Research <small>(credits: 3)</small></summary><ol type="I"><li>Linear programming</li><li>Transportation</li><li>Assignment and sequencing</li><li>PERT and CPM</li><li>Game and decision theory</li></ol></details>
+<details style="margin:8px 0"><summary>250S4A Tally <small>(credits: 2)</small></summary><ol type="I"><li>Tally fundamentals</li><li>Ledgers and inventory masters</li><li>Vouchers and BRS</li><li>Inventory and taxes</li><li>Payroll and reports</li></ol></details>
+<details style="margin:8px 0"><summary>250S4B Intellectual Property Rights <small>(credits: 2)</small></summary><ol type="I"><li>Introduction to IPR</li><li>Patents</li><li>Trademarks and designs</li><li>Copyright</li><li>Geographical indications</li></ol></details>
+<p style="margin:8px 0">Environmental Studies <small>(credits: 2)</small></p>
+</details>
+<details class="card"><summary><b>Semester 5</b></summary>
+<details style="margin:8px 0"><summary>350C5A Human Resource Management <small>(credits: 4)</small></summary><ol type="I"><li>HRM nature and scope</li><li>Planning, recruitment, selection</li><li>Training and performance</li><li>Engagement and compensation</li><li>HR audit and recent trends</li></ol></details>
+<details style="margin:8px 0"><summary>350C5B Research Methodology <small>(credits: 4)</small></summary><ol type="I"><li>Research process</li><li>Design, hypothesis, sampling</li><li>Data collection</li><li>Data preparation</li><li>Report writing and ethics</li></ol></details>
+<details style="margin:8px 0"><summary>350C5C Business Taxation <small>(credits: 4)</small></summary><ol type="I"><li>Taxation basics</li><li>Income Tax Act</li><li>Customs Act</li><li>GST and registration</li><li>GST returns, audit</li></ol></details>
+<p style="margin:8px 0">350C5D Project with Viva-Voce <small>(credits: 4)</small></p>
+<p style="margin:8px 0">350E5A/B/C Elective V: Digital Marketing / Industrial Relations / Financial Services <small>(credits: 3)</small></p>
+<p style="margin:8px 0">350E5D/E/F Elective VI: MIS / Merchandising Management / TQM <small>(credits: 3)</small></p>
+<p style="margin:8px 0">Value Education <small>(credits: 2)</small></p>
+<p style="margin:8px 0">Summer Internship / Industrial Training <small>(credits: 2)</small></p>
+</details>
+<details class="card"><summary><b>Semester 6</b></summary>
+<p style="margin:8px 0">350C6A Entrepreneurship Development <small>(credits: 4)</small></p>
+<p style="margin:8px 0">350C6B Services Marketing <small>(credits: 4)</small></p>
+<p style="margin:8px 0">350C6C Production and Materials Management <small>(credits: 4)</small></p>
+<p style="margin:8px 0">350E6A/B/C Elective VII: Consumer Behaviour / Innovation Management / Security Analysis &amp; Portfolio Management <small>(credits: 3)</small></p>
+<p style="margin:8px 0">350E6D/E/F Elective VIII: Logistics Management / E-business / Strategic Management <small>(credits: 3)</small></p>
+<p style="margin:8px 0">350S6A Professional Competency: Quantitative Aptitude <small>(credits: 2)</small></p>
+<p style="margin:8px 0">Extension Activities <small>(credits: 1)</small></p>
+</details></div>
+</section>
+
+<script>
+(function(){
+var d=document,$=function(i){return d.getElementById(i)};
+function ld(k,def){try{var v=gcGet(k);return v?JSON.parse(v):def}catch(e){return def}}
+function sv(k,v){gcSet(k,JSON.stringify(v))}
+function esc(s){var e=d.createElement("div");e.textContent=s;return e.innerHTML}
+/* ---- To-Do ---- */
+var T=ld("todo",[]),F="all";
+function tdDraw(){var L=$("tdList");L.innerHTML="";var n=0;
+T.forEach(function(t,i){if(!t.d)n++;if(F==="open"&&t.d)return;if(F==="done"&&!t.d)return;
+var r=d.createElement("div");r.className="td-item td-"+t.p+(t.d?" done":"");
+var c=d.createElement("button");c.type="button";c.className="td-chk";c.setAttribute("aria-label","Toggle done");c.textContent=t.d?"✓":"";c.onclick=function(){t.d=!t.d;sv("todo",T);tdDraw()};
+var x=d.createElement("div");x.className="tx";x.innerHTML=esc(t.t)+(t.due?'<div class="meta">📅 '+esc(t.due)+'</div>':"");
+var z=d.createElement("button");z.type="button";z.className="td-x";z.setAttribute("aria-label","Delete task");z.textContent="🗑️";z.onclick=function(){T.splice(i,1);sv("todo",T);tdDraw()};
+r.appendChild(c);r.appendChild(x);r.appendChild(z);L.appendChild(r)});
+if(!L.children.length)L.innerHTML='<p class="sub">Nothing here yet.</p>';
+$("tdCnt").textContent=n+" pending"}
+function tdAdd(){var v=$("tdIn").value.trim();if(!v)return;T.unshift({t:v,p:$("tdPri").value,due:$("tdDue").value,d:false});sv("todo",T);$("tdIn").value="";$("tdDue").value="";tdDraw()}
+$("tdAdd").onclick=tdAdd;$("tdIn").addEventListener("keydown",function(e){if(e.key==="Enter")tdAdd()});
+$("tdClr").onclick=function(){T=T.filter(function(t){return!t.d});sv("todo",T);tdDraw()};
+$("tdTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F=b.getAttribute("data-f");[].forEach.call($("tdTabs").children,function(x){x.classList.toggle("on",x===b)});tdDraw()});
+tdDraw();
+/* ---- Pomodoro ---- */
+var P=ld("pomo",{f:25,s:5,l:15,n:0,day:""}),mode="focus",tot=0,left=0,end=0,iv=null,run=false;
+var today=new Date().toISOString().slice(0,10);if(P.day!==today){P.day=today;P.n=0}
+$("pmF").value=P.f;$("pmS").value=P.s;$("pmL").value=P.l;
+var names={focus:"Focus time 🎯",short:"Short break ☕",long:"Long break 🌿"};
+function mins(){return Math.max(1,parseInt(P[mode==="focus"?"f":mode==="short"?"s":"l"],10)||1)}
+function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),x=s%60;return(m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+function paint(){$("pmClock").textContent=fmt(left);$("pmBar").style.width=(tot?(100*(tot-left)/tot):0)+"%";$("pmCnt").textContent="🍅 Rounds completed today: "+P.n;if(run)d.title=fmt(left)+" · Dr S Gayathri"}
+function setMode(m){stop();mode=m;tot=left=mins()*60;$("pmLbl").textContent=names[m];[].forEach.call($("pmModes").children,function(x){x.classList.toggle("on",x.getAttribute("data-m")===m)});$("pmGo").textContent="▶ Start";paint()}
+function stop(){run=false;if(iv){clearInterval(iv);iv=null}d.title="Dr S Gayathri"}
+function beep(){try{var C=new(window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.connect(g);g.connect(C.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();C.close()},700)}catch(e){}}
+function done(){stop();beep();if(mode==="focus"){P.n++;sv("pomo",P);setMode(P.n%4===0?"long":"short")}else setMode("focus");$("pmLbl").textContent="Round finished! Press Start for "+names[mode]}
+function tick(){left=(end-Date.now())/1000;if(left<=0){left=0;paint();done();return}paint()}
+$("pmGo").onclick=function(){if(run){left=(end-Date.now())/1000;stop();$("pmGo").textContent="▶ Resume";return}
+end=Date.now()+left*1000;run=true;$("pmGo").textContent="⏸ Pause";iv=setInterval(tick,500);tick()};
+$("pmRst").onclick=function(){setMode(mode)};
+$("pmModes").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setMode(b.getAttribute("data-m"))});
+[["pmF","f"],["pmS","s"],["pmL","l"]].forEach(function(a){$(a[0]).addEventListener("change",function(){var v=parseInt(this.value,10);if(!(v>0))v=P[a[1]];P[a[1]]=v;this.value=v;sv("pomo",P);if(!run)setMode(mode)})});
+setMode("focus");
+/* ---- BBA syllabus links ---- */
+var S=ld("sylinks",[]);
+function syDraw(){var L=$("syList");L.innerHTML="";S.forEach(function(s,i){var r=d.createElement("div");r.className="sy-item";var a=d.createElement("a");a.href=s.u;a.target="_blank";a.rel="noopener noreferrer";a.textContent="📄 "+s.t;var z=d.createElement("button");z.type="button";z.className="td-x";z.setAttribute("aria-label","Remove link");z.textContent="🗑️";z.onclick=function(){S.splice(i,1);sv("sylinks",S);syDraw()};r.appendChild(a);r.appendChild(z);L.appendChild(r)})}
+$("syAdd").onclick=function(){var t=$("syT").value.trim(),u=$("syU").value.trim();if(!t||!/^https?:\/\//i.test(u))return;S.push({t:t,u:u});sv("sylinks",S);$("syT").value="";$("syU").value="";syDraw()};
+syDraw();
+})();
+</script>
+
 <section id="mindmap">
 <h2>🧠 Mind maps</h2>
 <p class="sub">Yes, you can make mind maps here. Type the topic and the branches yourself, or let Claude make the branches for you. Then download the picture.</p>
@@ -2262,6 +2422,7 @@ G[0][1].push(["settings","⚙️ Settings"]);
 if(G[1])G[1][1].push(["qz","📋 Quiz & Google Form"],["qp","📚 BBA question papers"]);
 G.forEach(function(g,gi){g[1].forEach(function(it){DEF[it[0]]=it[1]});var o=cfg.order[gi];
 if(o&&gi===1&&o.indexOf("portfolio")<0){var ai=o.indexOf("academic");o.splice(ai<0?o.length:ai+1,0,"portfolio","mindmap")}
+if(o&&gi===1&&o.indexOf("todo")<0){var pi=o.indexOf("portfolio");o.splice(pi<0?o.length:pi+1,0,"todo","pomodoro","bbasyl")}
 if(o&&gi===0&&o.indexOf("spQuotes")<0){var hi=o.indexOf("habits");o.splice(hi<0?o.length:hi+1,0,"spQuotes","spVocab","spCirc","spDocs")}
 if(o)g[1].sort(function(a,b){var x=o.indexOf(a[0]),y=o.indexOf(b[0]);return(x<0?999:x)-(y<0?999:y)});
 g[1].forEach(function(it){if(it[0]!=="settings"&&cfg.hide.indexOf(it[0])>-1)it[2]=1;if(cfg.names[it[0]])it[1]=cfg.names[it[0]]})});
@@ -2270,7 +2431,7 @@ GR=G;cs.forEach(csv);rs();qz();qp();srch();inv();wsx();qpf();return G};
 </script>
 <script>
 (function(){
-var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["spQuotes","💬 Daily Quotes"],["spVocab","🔤 English Vocabulary"],["spCirc","📄 Circulars"],["spDocs","📃 My Docs"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["portfolio","💼 Portfolios"],["mindmap","🧠 Mind maps"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
+var G=gsBuildG([["🌸 Personal",[["schedule","⏰ Schedule"],["habits","🔥 Habits"],["spQuotes","💬 Daily Quotes"],["spVocab","🔤 English Vocabulary"],["spCirc","📄 Circulars"],["spDocs","📃 My Docs"],["goals","🎯 Goals"],["notes","📝 Notes"],["journal","📓 Reflection"],["diary","📔 Diary"],["tools","✨ Toolkit"],["courses","🏅 Free courses"],["report","📈 Report"],["connect","🔌 Connections"]]],["🎓 College",[["academic","🎓 Academic desk"],["portfolio","💼 Portfolios"],["todo","✅ To-Do List"],["pomodoro","🍅 Pomodoro"],["bbasyl","📚 BBA Syllabus (Madras Univ.)"],["mindmap","🧠 Mind maps"],["ac_exams","📝 Exam duties"],["ac_marks","🧮 Internal marks"],["ac_committees","🏛️ Committees"],["ac_meetings","🗓️ Meetings"],["ac_orgevents","🎪 Events organised"],["ac_outreach","🚌 Visits & outreach"],["ac_support","🤝 Student support"],["ac_records","🗃️ Records & files"],["ac_grants","📖 Books, patents & grants"],["ac_phd","🎯 Ph.D. & guidance"],["ac_leave","🏖️ Leave & OD"],["docs","📖 Lesson plan"],["qpaper","📝 Question paper"],["studio","🎨 Canva & Excel"],["workshop","🗂️ Workshop report"],["assoc","🤝 Association report"]]]]);
 var d=document,b=d.body,ids=[],cur=null;
 function E(t,c,x,i){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(i)e.id=i;return e}
 var sb=E("aside",null,null,"sideNav");sb.setAttribute("aria-label","Menu");sb.appendChild(E("div","sbt","🌸 Growth Space"));
