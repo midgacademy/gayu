@@ -2453,15 +2453,133 @@ go(location.hash.slice(1)||"schedule",0);
 <style>body.locked main,body.locked #navBar,body.locked #chatFab,body.locked #assistant,body.locked #sideNav,body.locked #sbBtn,body.locked #sbOv,body.locked #clock{display:none!important}#lockScreen button.btn{background:linear-gradient(135deg,#3b3f8f,#e0227f);color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer}#logoutBtn{background:#fff;color:#3b3f8f;border:1px solid #c9cbe6;cursor:pointer}</style>
 <script>
 (function(){
-function hs(str){var h1=0xdeadbeef,h2=0x41c6ce57,i,ch;for(i=0;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-var OK="op63t7k8qs",K="gc-session";
-function get(){try{return localStorage.getItem(K)}catch(e){return null}}
-function set(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}}
-function apply(){var on=get()===OK;document.body.classList.toggle("locked",!on)}
-apply();
-document.getElementById("lockForm").addEventListener("submit",function(e){e.preventDefault();var u=document.getElementById("lockUser").value.trim().toLowerCase(),p=document.getElementById("lockPass").value;
-if(hs(u+"|"+p)===OK){set(OK);document.getElementById("lockErr").textContent="";document.getElementById("lockPass").value="";apply()}else{document.getElementById("lockErr").textContent="Wrong email or password. Please try again."}});
-document.getElementById("logoutBtn").addEventListener("click",function(){set("");apply()});
+"use strict";
+var SUPABASE_URL='https://vfxftbwvbfwfpemktxgv.supabase.co';
+var SUPABASE_KEY='sb_publishable_y0m3QbqjHMnS7hQaROT37g_uVcwNaHj';
+var SESSION_KEY="growth-space-supabase-session";
+var form=document.getElementById("lockForm");
+var emailInput=document.getElementById("lockUser");
+var passInput=document.getElementById("lockPass");
+var errorBox=document.getElementById("lockErr");
+var loginButton=form.querySelector('button[type="submit"]')||form.querySelector("button");
+
+function showApp(isLoggedIn){
+  document.body.classList.toggle("locked",!isLoggedIn);
+}
+function setMessage(message,isError){
+  errorBox.textContent=message||"";
+  errorBox.style.color=isError?"#b42318":"";
+}
+function readSession(){
+  try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}
+  catch(e){return null;}
+}
+function saveSession(data){
+  if(!data||!data.access_token||!data.refresh_token||!data.user) throw new Error("Supabase did not return a complete login session.");
+  var session={
+    access_token:data.access_token,
+    refresh_token:data.refresh_token,
+    expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600),
+    user_id:data.user.id,
+    email:data.user.email
+  };
+  localStorage.setItem(SESSION_KEY,JSON.stringify(session));
+  // Reuse the existing cloud-sync session format and configuration.
+  localStorage.setItem("gc-sbsess",JSON.stringify({
+    a:session.access_token,r:session.refresh_token,e:session.expires_at,
+    id:session.user_id,em:session.email
+  }));
+  localStorage.setItem("gc-sburl",SUPABASE_URL);
+  localStorage.setItem("gc-sbkey",SUPABASE_KEY);
+  localStorage.setItem("gc-sbem",session.email||"");
+  var urlField=document.getElementById("sbUrl");
+  var keyField=document.getElementById("sbKey");
+  var emailField=document.getElementById("sbEm");
+  if(urlField)urlField.value=SUPABASE_URL;
+  if(keyField)keyField.value=SUPABASE_KEY;
+  if(emailField)emailField.value=session.email||"";
+}
+async function request(path,options){
+  var response;
+  try{
+    response=await fetch(SUPABASE_URL+path,Object.assign({
+      headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"}
+    },options||{}));
+  }catch(e){
+    throw new Error("Could not connect to Supabase. Check your internet connection and try again.");
+  }
+  var body=await response.text();
+  var result={};
+  try{result=body?JSON.parse(body):{};}catch(e){}
+  if(!response.ok){
+    throw new Error(result.msg||result.message||result.error_description||result.error||"Supabase authentication failed ("+response.status+").");
+  }
+  return result;
+}
+async function refreshSession(session){
+  var data=await request("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});
+  saveSession(data);
+  return readSession();
+}
+async function validSession(){
+  var session=readSession();
+  if(!session)return false;
+  try{
+    if(!session.expires_at||session.expires_at<Math.floor(Date.now()/1000)+30){
+      session=await refreshSession(session);
+    }else{
+      await request("/auth/v1/user",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+    }
+    return true;
+  }catch(e){
+    try{session=await refreshSession(session);return !!session;}
+    catch(refreshError){clearSession();return false;}
+  }
+}
+function clearSession(){
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem("gc-sbsess");
+  localStorage.removeItem("gc-sbarm");
+}
+showApp(false);
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  var email=emailInput.value.trim();
+  var password=passInput.value;
+  if(!email||!password){setMessage("Enter your email and password.",true);return;}
+  loginButton.disabled=true;
+  loginButton.textContent="Verifying…";
+  setMessage("Checking your Supabase account…",false);
+  try{
+    var data=await request("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:email,password:password})});
+    saveSession(data);
+    passInput.value="";
+    setMessage("");
+    showApp(true);
+  }catch(error){
+    setMessage(error.message||"Unable to sign in. Check your email and password.",true);
+  }finally{
+    loginButton.disabled=false;
+    loginButton.textContent="Log in";
+  }
+});
+document.getElementById("logoutBtn").addEventListener("click",async function(){
+  var session=readSession();
+  try{
+    if(session&&session.access_token){
+      await request("/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
+    }
+  }catch(e){/* Clear this device's session even if the network is unavailable. */}
+  clearSession();
+  showApp(false);
+  passInput.value="";
+  setMessage("You have been logged out.",false);
+});
+(async function restoreLogin(){
+  var ok=await validSession();
+  showApp(ok);
+  if(!ok)clearSession();
+})();
 })();
 </script>
 <style id="glow-up">
