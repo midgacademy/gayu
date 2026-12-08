@@ -1,5 +1,15 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
-<div id="lockScreen"><form id="lockForm" autocomplete="on"><h1>Dr S Gayathri’s Growth Space</h1><p>Please log in to continue</p><input id="lockUser" type="email" placeholder="Email" autocomplete="username" required><input id="lockPass" type="password" placeholder="Password" autocomplete="current-password" required><div id="lockErr" role="alert"></div><button type="submit" class="btn">Log in</button></form></div>
+<div id="lockScreen"><form id="lockForm" autocomplete="on">
+<h1>Dr S Gayathri’s Growth Space</h1><p>Sign in to access your space from any device</p>
+<input id="lockSbUrl" type="url" placeholder="Supabase Project URL (https://....supabase.co)" autocomplete="url" required>
+<input id="lockSbKey" type="password" placeholder="Supabase anon / publishable key" autocomplete="off" required>
+<input id="lockUser" type="email" placeholder="Email" autocomplete="username" required>
+<input id="lockPass" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" required>
+<div id="lockErr" role="alert"></div>
+<button type="submit" class="btn">Log in</button>
+<button type="button" id="lockCreate" class="btn">Create my account</button>
+<small style="text-align:center;color:var(--muted)">Use the same Supabase project and login on every device. Your data will sync through your private account.</small>
+</form></div>
 <button id="logoutBtn" type="button">Log out</button>
 
 <title>Dr S Gayathri</title>
@@ -2112,7 +2122,7 @@ b.disabled=false};
 <div class="row" style="margin-top:10px"><button id="cxSave">Save</button><button id="cxTest">Test</button></div>
 <div id="cxMsg" role="status"></div>
 <p class="cnote">This is used by the lesson plan, question paper, workshop and association writers, and the chat assistant. With ChatGPT or an API key, the assistant answers only and cannot add habits or goals for you.</p>
-<h3>🗄️ Supabase (save your data online)</h3>
+<h3>🗄️ Supabase (save your data online)</h3><p class="cnote">Set up the Project URL and anon / publishable key on the sign-in screen on each device. Create your account once, then use the same email and password everywhere.</p>
 <div class="dgrid">
 <label class="wl w2">Project URL<input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co"></label>
 <label class="wl w2">Anon (public) key<input type="password" id="sbKey" autocomplete="off"></label>
@@ -2130,9 +2140,13 @@ b.disabled=false};
   updated_at timestamptz not null default now()
 );
 alter table public.growth_space enable row level security;
+drop policy if exists "own select" on public.growth_space;
+drop policy if exists "own insert" on public.growth_space;
+drop policy if exists "own update" on public.growth_space;
 create policy "own select" on public.growth_space for select using (auth.uid() = user_id);
 create policy "own insert" on public.growth_space for insert with check (auth.uid() = user_id);
-create policy "own update" on public.growth_space for update using (auth.uid() = user_id) with check (auth.uid() = user_id);</pre>
+create policy "own update" on public.growth_space for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update on public.growth_space to authenticated;</pre>
 <div class="row"><button id="sbCopy" class="ghost">Copy SQL</button></div>
 </section>
 <script>
@@ -2453,15 +2467,104 @@ go(location.hash.slice(1)||"schedule",0);
 <style>body.locked main,body.locked #navBar,body.locked #chatFab,body.locked #assistant,body.locked #sideNav,body.locked #sbBtn,body.locked #sbOv,body.locked #clock{display:none!important}#lockScreen button.btn{background:linear-gradient(135deg,#3b3f8f,#e0227f);color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer}#logoutBtn{background:#fff;color:#3b3f8f;border:1px solid #c9cbe6;cursor:pointer}</style>
 <script>
 (function(){
-function hs(str){var h1=0xdeadbeef,h2=0x41c6ce57,i,ch;for(i=0;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-var OK="op63t7k8qs",K="gc-session";
-function get(){try{return localStorage.getItem(K)}catch(e){return null}}
-function set(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}}
-function apply(){var on=get()===OK;document.body.classList.toggle("locked",!on)}
-apply();
-document.getElementById("lockForm").addEventListener("submit",function(e){e.preventDefault();var u=document.getElementById("lockUser").value.trim().toLowerCase(),p=document.getElementById("lockPass").value;
-if(hs(u+"|"+p)===OK){set(OK);document.getElementById("lockErr").textContent="";document.getElementById("lockPass").value="";apply()}else{document.getElementById("lockErr").textContent="Wrong email or password. Please try again."}});
-document.getElementById("logoutBtn").addEventListener("click",function(){set("");apply()});
+  var $=function(id){return document.getElementById(id)};
+  var form=$("lockForm"), err=$("lockErr"), loginBtn=form.querySelector('button[type="submit"]'), createBtn=$("lockCreate");
+  function cfg(){
+    var url=$("lockSbUrl").value.trim().replace(/\/+$/,""), key=$("lockSbKey").value.trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) throw new Error("Enter a valid Supabase Project URL.");
+    if(!key) throw new Error("Paste your Supabase anon / publishable key.");
+    localStorage.setItem("gc-sburl",url); localStorage.setItem("gc-sbkey",key);
+    return {url:url,key:key};
+  }
+  function headers(c){return {"apikey":c.key,"Authorization":"Bearer "+c.key,"Content-Type":"application/json"}}
+  async function request(url,opt){
+    var r=await fetch(url,opt), t=await r.text(), j=null;
+    try{j=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok) throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||("Supabase returned "+r.status));
+    return j;
+  }
+  function storeSession(j){
+    if(!j||!j.access_token||!j.user||!j.user.id) return false;
+    var exp=Math.floor(Date.now()/1000)+(j.expires_in||3600);
+    localStorage.setItem("gc-sbsess",JSON.stringify({a:j.access_token,r:j.refresh_token,e:exp,id:j.user.id,em:j.user.email}));
+    document.body.classList.remove("locked");
+    $("lockPass").value="";
+    return true;
+  }
+  async function initialSync(c){
+    var raw=localStorage.getItem("gc-sbsess"), s=raw?JSON.parse(raw):null;
+    if(!s) return;
+    var h={"apikey":c.key,"Authorization":"Bearer "+s.a,"Content-Type":"application/json"};
+    var rows=await request(c.url+"/rest/v1/growth_space?select=data&user_id=eq."+encodeURIComponent(s.id),{headers:h});
+    if(rows&&rows.length){
+      var remote=rows[0].data||{}, changed=false;
+      Object.keys(remote).forEach(function(k){
+        if(k.indexOf("gg-")===0||k==="gayathri-growth-v1"){
+          if(localStorage.getItem(k)!==remote[k]){localStorage.setItem(k,remote[k]);changed=true}
+        }
+      });
+      localStorage.setItem("gc-sbarm","1");
+      localStorage.setItem("gc-sbauto","1");
+      if(changed) location.reload();
+      return;
+    }
+    // First login on an account with no cloud copy: upload this browser's existing data.
+    var data={};
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&(k.indexOf("gg-")===0||k==="gayathri-growth-v1")) data[k]=localStorage.getItem(k);
+    }
+    await request(c.url+"/rest/v1/growth_space?on_conflict=user_id",{
+      method:"POST",headers:Object.assign({},h,{"Prefer":"resolution=merge-duplicates,return=minimal"}),
+      body:JSON.stringify([{user_id:s.id,data:data,updated_at:new Date().toISOString()}])
+    });
+    localStorage.setItem("gc-sbarm","1");
+    localStorage.setItem("gc-sbauto","1");
+    location.reload();
+  }
+  async function auth(mode){
+    err.textContent="Connecting to Supabase…";
+    loginBtn.disabled=true; createBtn.disabled=true;
+    try{
+      var c=cfg(), email=$("lockUser").value.trim(), password=$("lockPass").value;
+      if(!email||!password) throw new Error("Enter your email and password.");
+      if(mode==="signup"&&password.length<6) throw new Error("Password must contain at least 6 characters.");
+      var endpoint=mode==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+      var j=await request(c.url+endpoint,{method:"POST",headers:headers(c),body:JSON.stringify({email:email,password:password})});
+      if(!storeSession(j)){
+        if(mode==="signup") throw new Error("Account created. Check your email to confirm it, then log in here.");
+        throw new Error("Sign-in did not return a session. Check your email confirmation settings.");
+      }
+      err.textContent="Signed in. Syncing your data…";
+      await initialSync(c);
+    }catch(e){err.textContent=e.message||"Could not sign in. Check your details and internet connection."}
+    finally{loginBtn.disabled=false;createBtn.disabled=false}
+  }
+  try{$("lockSbUrl").value=localStorage.getItem("gc-sburl")||"";$("lockSbKey").value=localStorage.getItem("gc-sbkey")||"";}catch(e){}
+  form.addEventListener("submit",function(e){e.preventDefault();auth("login")});
+  createBtn.addEventListener("click",function(){auth("signup")});
+  $("logoutBtn").addEventListener("click",function(){
+    try{localStorage.removeItem("gc-sbsess");localStorage.removeItem("gc-sbarm")}catch(e){}
+    document.body.classList.add("locked");
+  });
+  // Existing authenticated session: refresh on this device, then restore the cloud copy.
+  (async function(){
+    try{
+      var c={url:(localStorage.getItem("gc-sburl")||"").replace(/\/+$/,""),key:localStorage.getItem("gc-sbkey")||""};
+      var raw=localStorage.getItem("gc-sbsess"),s=raw?JSON.parse(raw):null;
+      if(!s||!c.url||!c.key)return;
+      if(s.e-60<Date.now()/1000){
+        var j=await request(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:headers(c),body:JSON.stringify({refresh_token:s.r})});
+        if(!storeSession(j))throw new Error("Session expired");
+        s=JSON.parse(localStorage.getItem("gc-sbsess"));
+      }else document.body.classList.remove("locked");
+      await initialSync(c);
+    }catch(e){
+      // A temporary network/table issue should not erase a still-valid login.
+      var still=localStorage.getItem("gc-sbsess");
+      if(still) document.body.classList.remove("locked");
+    }
+  })();
 })();
 </script>
 <style id="glow-up">
